@@ -353,3 +353,6 @@ Checkbox per kartu → `fbadlib-analyze` (tab latar, maks 12) → `pp-verdict` (
 - `bash test/run-all.sh`: 52/53 hijau. Langkah 49 merah karena data live Ad Library (5 iklan, tes minta 6), bukan bug plugin. Kandidat kerja: buat langkah 49 tidak bergantung jumlah iklan live.
 - Repo di folder Google Drive: Drive bisa menaruh file `Icon\r` di `.git` → `git fetch` gagal `bad object refs/Icon?`. Hapus: `find .git -name $'Icon\r' -size 0 -delete` (tanpa `| head`).
 Detail: documentation/2026-11-12-v0.9.33-v0.9.35.md
+
+## v0.9.37 (2026-12-05) Prompt Video: extreme hook + anti AI-flop + format Omni
+`HOOK_RULES`, `ANTI_FLOP_RULES`, `OMNI_OUTPUT_RULES` di `src/ai.js`, dipakai template presenter dan hands-only. Hook = satu dari 6 pola yang aman dirender (crash zoom, drop-in, reveal dari blur, masalah dulu, kontras ekstrem, reaksi nyata), sound-first, hook harus benar, payoff ≤ detik 4. Anti-flop: gaya UGC kamera HP (bukan sinematik), satu gerakan cepat saja, hindari cairan/makan/api/tombol kecil/teks di video. Format: shot ber-timestamp, dialog pakai titik dua tanpa kutip, baris `Negative prompt:` berisi kata benda. Casing HP: hanya crash zoom / reveal blur / kontras. Tes: `test/e2e-hook-prompt.js`. Detail: documentation/2026-12-05-omni-hook-v0.9.37.md
