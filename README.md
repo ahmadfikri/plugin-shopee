@@ -1,4 +1,4 @@
-# syabab-affiliathor — v0.9.36
+# syabab-affiliathor — v0.9.37
 
 Chrome extension (Manifest V3) untuk riset produk **Shopee affiliate**: menyuntik
 panel analisa ke halaman offer & halaman produk, memberi **vonis + prediksi ROAS
@@ -99,6 +99,7 @@ Semua field + default: [docs/SETUP.md](docs/SETUP.md).
   **☑ checkbox + 🔬 Analisa dalam**: DeepSeek menilai produk yang dicentang dari
   sinyal kompetitor + data halaman Shopee + baseline champion kita (v0.9.35),
   **angle + hook + tempo peluncuran** per pengiklan di Top iklan (v0.9.36)
+- Prompt Video: **extreme hook 0-1,5 detik + anti AI-flop + format Gemini Omni** (v0.9.37)
 - **TikTok downloader**: 1080p tanpa watermark (lewat offscreen blob)
 - **💰 Payout Shopee (v0.9.31)**: di detail payout, simpan payout, tarif WHT nyata,
   export CSV per hari + JSON (rekening/nama bank tidak disimpan)
@@ -154,6 +155,6 @@ assets/         icon16/48/128.png (placeholder)
 ## 🌿 Branch & rilis
 ```
 feat/vX.Y.Z-*   kerja per batch → PR ke main (PR #1–#10 sudah merge)
-main            versi terbaru (sekarang v0.9.36)
-release/v0.9.0  di-fast-forward ke main tiap rilis (nama lama, isi v0.9.36)
+main            versi terbaru (sekarang v0.9.37)
+release/v0.9.0  di-fast-forward ke main tiap rilis (nama lama, isi v0.9.37)
 ```

@@ -77,6 +77,7 @@ node test/e2e-epc-shortlist.js || fail=1
 echo
 echo "=== 13. Test: aturan prompt khusus casing HP ==="
 node test/e2e-case-prompt.js || fail=1
+node test/e2e-hook-prompt.js || fail=1
 
 echo
 echo "=== 14. Test: framing menurut ukuran produk (kecil=tangan, besar=tubuh) ==="

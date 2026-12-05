@@ -17,23 +17,86 @@
     "persentase bintang, jumlah terjual/sudah laku berapa, atau jumlah favorit. " +
     "Angkat sisi lain: fungsi produk, masalah yang dipecahkan, tampilan, momen pemakaian.";
 
+  // v0.9.37 (Fikri 2026-12-05): EXTREME HOOK for higher ad CTR, but only hooks
+  // that Gemini Omni / Veo render reliably (no "AI flop"). Shared by both the
+  // presenter and the hands-only template so the two never drift apart.
+  // Sources: Google video prompt guide (Omni Flash / Veo, Dec 2026) and Fikri's
+  // own Veo failures (flip -> double case, fast multi-step hands -> extra fingers).
+  const HOOK_RULES =
+    "=== PRIORITAS TERTINGGI: EXTREME HOOK 0-1,5 DETIK ===\n" +
+    "Tujuan: penonton BERHENTI scroll di detik pertama dan penasaran sampai menekan " +
+    "iklan. Rancang 0.0-1.5s paling detail, tulis per timestamp.\n" +
+    "- FRAME 0 (0.0s) produk SUDAH di layar, BESAR (minimal sepertiga frame) dan sedang " +
+    "dalam aksi. JANGAN mulai dari frame kosong, logo, judul, intro, atau orang yang " +
+    "belum melakukan apa pun.\n" +
+    "- Pilih TEPAT SATU pola hook ekstrem yang aman dirender AI, sebut namanya di prompt:\n" +
+    "  1. CRASH ZOOM: kamera melesat dari jarak sangat dekat (macro tekstur produk) lalu " +
+    "tarik mundur cepat memperlihatkan produk utuh, sekali saja, lalu kamera stabil.\n" +
+    "  2. DROP-IN: produk masuk frame dari atas dan mendarat mantap di permukaan dengan " +
+    "bunyi 'thud' tegas, produk tetap utuh dan diam setelah mendarat.\n" +
+    "  3. REVEAL DARI BLUR: frame 0 buram total lalu rack focus cepat ke produk yang tajam, " +
+    "disertai SFX 'swoosh'.\n" +
+    "  4. MASALAH DULU: 0.0-1.0s tampilkan masalah sehari-hari yang dipecahkan produk dalam " +
+    "satu gambar diam yang jelas, lalu potong ke produk sebagai jawabannya.\n" +
+    "  5. KONTRAS EKSTREM: produk di latar warna polos yang sangat kontras dengan warnanya, " +
+    "pencahayaan keras dari samping, produk jadi satu-satunya fokus.\n" +
+    "  6. REAKSI NYATA (hanya format presenter): wajah terkejut alami, mata melebar, " +
+    "langsung mengangkat produk ke kamera dalam satu gerakan.\n" +
+    "- SOUND-FIRST: SFX tegas (klik, snap, thud, swoosh) tepat di frame 0, karena banyak " +
+    "penonton menonton dengan suara. Musik/ketukan pertama jatuh di gerakan hook.\n" +
+    "- Kalimat hook (diucapkan, atau saran teks overlay kalau videonya tanpa dialog) MAKS 5 kata, berupa pertanyaan atau pernyataan yang bikin penasaran, " +
+    "dan HARUS BENAR tentang produk ini. Dilarang klaim palsu atau berlebihan, dilarang " +
+    "menakut-nakuti, dilarang menyebut harga atau rating (Meta menurunkan iklan yang " +
+    "menyesatkan, dan hook palsu bikin klik tidak jadi pembelian).\n" +
+    "- PAYOFF cepat: janji di hook terjawab paling lambat detik ke-4, supaya klik yang " +
+    "datang adalah orang yang benar-benar tertarik.\n" +
+    "- Ritme: ganti shot atau sudut kamera kira-kira tiap 2-3 detik (maksimal 3 shot), " +
+    "nama produk terlihat atau terucap sebelum detik ke-3.\n" +
+    "- Penutup 8-10s: produk hero shot diam, ajakan singkat 'link di bio' sambil " +
+    "menunjuk ke bawah.\n\n";
+
+  // Things Omni/Veo still get wrong. A great hook is wasted if the product melts.
+  const ANTI_FLOP_RULES =
+    "=== ANTI AI-FLOP (yang sering bikin video AI terlihat palsu) ===\n" +
+    "- GAYA UGC NYATA, bukan iklan TV: terlihat seperti direkam pakai kamera HP " +
+    "(handheld ringan, cahaya alami, warna natural, kulit bertekstur asli). Ini lebih " +
+    "dipercaya penonton daripada gaya sinematik mengilap.\n" +
+    "- SATU gerakan cepat saja (di hook). Sisanya gerakan kamera pelan dan stabil; " +
+    "produk tidak berputar cepat dan tidak berubah bentuk.\n" +
+    "- Hindari adegan yang rawan rusak: cairan dituang/tumpah, makan/minum, api, asap, " +
+    "jari menekan tombol kecil, mengetik, membuka/melipat mekanisme rumit, cermin, " +
+    "layar HP yang menampilkan UI, kerumunan orang.\n" +
+    "- Tangan: gerakan sederhana (memegang, mengangkat, menaruh, menggeser). " +
+    "Maksimal 2 aksi tangan dalam satu shot.\n" +
+    "- Dialog maksimal 2 kalimat pendek, supaya gerak bibir tetap sinkron.\n" +
+    "- Tulisan: JANGAN minta AI menulis teks di dalam video (papan, kemasan, layar). " +
+    "Satu teks overlay pendek (maks 3 kata) boleh disebut sebagai saran untuk ditambahkan " +
+    "saat editing.\n\n";
+
+  const OMNI_OUTPUT_RULES =
+    "=== FORMAT PROMPT UNTUK GEMINI OMNI / VEO ===\n" +
+    "- Baris pertama: perintah eksplisit, lalu rujuk gambar referensi: \"Gunakan gambar " +
+    "produk yang diunggah sebagai referensi utama.\"\n" +
+    "- Urutan per shot: [timestamp] sinematografi (sudut + gerakan kamera + lensa) → " +
+    "subjek → aksi → latar → gaya & cahaya. Tulis shot dengan timestamp, contoh " +
+    "[00:00-00:01.5], [00:01.5-00:05], [00:05-00:10].\n" +
+    "- Audio di kalimat terpisah: 'SFX: ...', 'Ambient: ...', 'Musik: ...'. Dialog " +
+    "ditulis dengan titik dua tanpa tanda kutip, contoh: Perempuan itu berkata: ini dia " +
+    "jawabannya. (Tanda kutip sering muncul jadi subtitle.)\n" +
+    "- Tutup dengan satu baris 'Negative prompt:' berisi DAFTAR KATA BENDA hal yang tidak " +
+    "diinginkan (contoh: teks terdistorsi, subtitle, watermark, jari tambahan, produk ganda, " +
+    "logo palsu, wajah buram), TANPA kata 'jangan' atau 'tidak' — begitu cara Omni/Veo " +
+    "membaca negative prompt.\n" +
+    "- Panjang ideal 150-220 kata: padat dan visual, bukan esai.\n\n";
+
   const DEFAULT_VIDEO_PROMPT =
     "Kamu penulis prompt video Veo/Gemini untuk iklan Shopee affiliate. " +
-    "Buatkan SATU prompt video sinematik siap-tempel ke Google Flow/Veo, format " +
+    "Buatkan SATU prompt video siap-tempel ke Google Flow / Gemini Omni / Veo, format " +
     "9:16 vertikal (HP), durasi 10 detik, dari data produk ini:\n{{context}}\n\n" +
     "{{CONCEPT}}" +
     "{{GEMINI_RULES}}" +
-    "=== PRIORITAS TERTINGGI: 3 DETIK PERTAMA ===\n" +
-    "3 detik pertama menentukan hidup-mati video ini. Rancang khusus dan jelaskan " +
-    "DETIK-PER-DETIK (0.0-1.0s, 1.0-2.0s, 2.0-3.0s). Wajib penuhi:\n" +
-    "- FRAME PERTAMA sudah ada gerakan/ekspresi + produk terlihat. JANGAN mulai dari " +
-    "frame kosong, logo, teks pembuka, atau presenter yang belum melakukan apa pun.\n" +
-    "- Buka dengan hook verbal SINGKAT (maks 5-6 kata, langsung ke inti/rasa penasaran) " +
-    "ATAU hook visual kuat (fungsi produk, masalah yang dipecahkan, momen reveal). " +
-    "JANGAN pakai rating, bintang, jumlah terjual, atau jumlah review sebagai hook.\n" +
-    "- Ada momen visual PUNCAK sebelum detik ke-3, bukan ditahan sampai akhir.\n" +
-    "- Gerakan kamera di 3 detik pertama harus dinamis (push-in cepat / whip pan / reveal).\n" +
-    "Tulis bagian ini paling detail dibanding bagian lain.\n\n" +
+    "{{HOOK_RULES}}" +
+    "{{ANTI_FLOP_RULES}}" +
     "=== PRESENTER: KAMU YANG PUTUSKAN ===\n" +
     "Pilih presenter yang PALING COCOK dengan target pasar produk ini, jangan " +
     "pakai pola yang sama untuk semua produk. Pertimbangkan:\n" +
@@ -50,10 +113,10 @@
     "{{SIZE_RULES}}" +
     "Aturan wajib lainnya: gaya main NATURAL & santai (jangan lebay/over-acting), " +
     "nada ngobrol ringan seperti teman. Setting OUTDOOR (taman/halaman/teras) siang " +
-    "hari cahaya alami. Dialog bahasa Indonesia kasual. Alur 3-10s: perlihatkan produk " +
+    "hari cahaya alami. Dialog bahasa Indonesia kasual. Alur 1.5-10s: perlihatkan produk " +
     "& manfaatnya, akhiri dengan ajakan 'link di bio'. " +
-    "Sertakan: subject, action per detik, scene, camera movement, lens, lighting, mood, " +
-    "dan audio/voice. Produk asli " +
+    "{{OMNI_OUTPUT_RULES}}" +
+    "Produk asli " +
     "akan di-drag user sebagai gambar referensi (Ingredients to Video), jadi JANGAN " +
     "deskripsikan detail bentuk produk secara spesifik — cukup rujuk 'produk ini'. " +
     "LARANGAN HARGA: JANGAN sebut, tulis, atau singgung HARGA dalam bentuk apa pun — tidak ada angka Rp, diskon, potongan, promo, persentase hemat, 'murah', 'terjangkau', 'harga miring', atau perbandingan harga. " +
@@ -179,7 +242,7 @@
   // Gemini/Veo quality contract. Product identity and temporal continuity beat
   // fancy camera motion: an attractive shot is useless if the product morphs.
   const GEMINI_RULES =
-    "=== GEMINI/VEO — FIDELITY & CONTINUITY CONTRACT ===\n" +
+    "=== GEMINI OMNI/VEO — FIDELITY & CONTINUITY CONTRACT ===\n" +
     "- Gambar referensi adalah SATU-SATUNYA sumber kebenaran produk. Pertahankan " +
     "siluet, warna, motif, material, logo, proporsi, dan posisi detail produk SAMA " +
     "di setiap frame; jangan mengarang varian atau dekorasi baru.\n" +
@@ -189,12 +252,12 @@
     "objek menyatu/menembus tangan, dan jangan memunculkan tangan/jari tambahan.\n" +
     "- Anatomi tangan natural: lima jari per tangan, tidak menyatu, genggaman " +
     "masuk akal, kontak tangan-produk stabil.\n" +
-    "- Utamakan controlled macro push-in, tilt kecil, atau rack focus. Hindari " +
-    "gerakan kamera ekstrem yang membuat geometri produk rusak.\n" +
-    "- Jangan menaruh tulisan pada permukaan fisik produk. On-screen text harus " +
-    "overlay digital sederhana, kontras, singkat, dan tidak menutupi produk.\n" +
-    "- Negative constraints wajib ditulis ulang di akhir prompt hasil agar Gemini " +
-    "tidak mengabaikannya.\n\n";
+    "- Di luar satu gerakan hook, utamakan controlled macro push-in, tilt kecil, atau " +
+    "rack focus. Hindari gerakan kamera ekstrem berulang yang membuat geometri produk rusak.\n" +
+    "- Jangan menaruh tulisan pada permukaan fisik produk. Teks overlay ditambahkan " +
+    "saat editing, bukan dirender AI.\n" +
+    "- Hal yang tidak diinginkan ditulis ulang di akhir prompt hasil sebagai baris " +
+    "'Negative prompt:' (daftar kata benda) agar Omni/Veo tidak mengabaikannya.\n\n";
   //     well and never produces that artifact.
   const CASE_RULES =
     "- KHUSUS CASING HP — WAJIB, JANGAN DILANGGAR:\n" +
@@ -210,6 +273,8 @@
     "melewati sudut samping menuju layar depan. Gerakannya CUKUP goyang-goyangkan " +
     "HP pelan (gentle shake / sway kiri-kanan kecil) supaya cahaya bergerak di " +
     "permukaan casing dan tekstur/kilau/motifnya terlihat — tidak perlu aksi lain.\n" +
+    "  * Hook untuk casing: pakai pola CRASH ZOOM, REVEAL DARI BLUR, atau KONTRAS EKSTREM " +
+    "saja. HP tidak dijatuhkan (DROP-IN) dan tidak dibalik.\n" +
     "  * JANGAN pakai konsep sebelum→sesudah / transformasi apa pun. Ini murni " +
     "showcase casing yang digoyang pelan, bukan demo perubahan.\n" +
     "  * Hanya SATU HP dengan SATU casing yang sudah terpasang. Posisi lubang kamera, " +
@@ -227,22 +292,12 @@
   // HANDS-ONLY prompt: no face, product-in-hand demo, cut to a beat.
   const HANDS_VIDEO_PROMPT =
     "Kamu penulis prompt video Veo/Gemini untuk iklan Shopee affiliate produk yang " +
-    "bisa dipegang tangan. Buatkan SATU prompt video siap-tempel ke Google Flow/Veo, " +
+    "bisa dipegang tangan. Buatkan SATU prompt video siap-tempel ke Google Flow / Gemini Omni / Veo, " +
     "format 9:16 VERTIKAL (HP), durasi 10 detik, dari data produk ini:\n{{context}}\n\n" +
     "{{CONCEPT}}" +
     "{{GEMINI_RULES}}" +
-    "=== PRIORITAS TERTINGGI: 3 DETIK PERTAMA ===\n" +
-    "3 detik pertama menentukan hidup-mati video ini. Rancang khusus dan jelaskan " +
-    "DETIK-PER-DETIK (0.0-1.0s, 1.0-2.0s, 2.0-3.0s). Wajib penuhi:\n" +
-    "- FRAME PERTAMA sudah ada gerakan + produk, JANGAN mulai dari frame kosong, " +
-    "logo, teks pembuka, atau tangan yang belum memegang apa pun.\n" +
-    "- Pakai SATU pemicu scroll-stop yang jelas: reveal cepat, transformasi " +
-    "sebelum→sesudah, gerakan memuaskan (snap/klik/tuang/putar), atau sudut " +
-    "tak terduga yang bikin penonton bertanya 'apaan tuh?'.\n" +
-    "- Ada momen visual PUNCAK sebelum detik ke-3 (bukan menunggu di akhir).\n" +
-    "- Beat/aksen audio pertama jatuh tepat di gerakan hook itu.\n" +
-    "- Tanpa narasi panjang di 3 detik pertama — biarkan visual yang bicara.\n" +
-    "Tulis bagian ini paling detail dibanding bagian lain.\n\n" +
+    "{{HOOK_RULES}}" +
+    "{{ANTI_FLOP_RULES}}" +
     "ATURAN WAJIB — HANDS-ONLY:\n" +
     "- HANYA TANGAN yang terlihat. TIDAK ADA wajah, tidak ada orang, tidak ada presenter, " +
     "tidak ada tubuh. Kamera menyorot tangan + produk saja (tabletop / POV dari atas).\n" +
@@ -251,17 +306,16 @@
     "perempuan/beauty → tangan perempuan; produk netral → bebas, yang paling wajar. " +
     "Sebutkan pilihanmu secara eksplisit.\n" +
     "{{CASE_RULES}}" +
-    "- Alur sisanya: 3-7s DEMO cepat (pakai/buka/tunjukkan tekstur & detail, " +
+    "- Alur sisanya: 1.5-7s DEMO (pakai/buka/tunjukkan tekstur & detail, " +
     "fungsi utamanya; putar 360 hanya jika produk BUKAN casing HP), " +
-    "7-10s HERO SHOT produk + on-screen text 'Link di bio'.\n" +
+    "7-10s HERO SHOT produk diam + ajakan 'Link di bio' (teks ditambahkan saat editing).\n" +
     "- Editing MENGIKUTI BEAT: potongan cepat sinkron ke ketukan, 2-3 cut on beat, " +
     "gerakan produk tepat di beat drop.\n" +
     "- AUDIO: musik upbeat/trending beat instrumental (bukan voice-over, TANPA dialog), " +
     "plus SFX halus (snap, klik, swoosh, tuang). Sebutkan tempo ~120-130 BPM.\n" +
     "- Latar: meja bersih polos / permukaan estetik, pencahayaan lembut merata, " +
     "warna kontras agar produk menonjol. Shallow depth of field.\n" +
-    "- Sertakan: subject (tangan+produk), action per detik, scene, camera movement " +
-    "(macro push-in, top-down, orbit kecil), lens (35mm/50mm macro), lighting, mood, audio.\n" +
+    "{{OMNI_OUTPUT_RULES}}" +
     "- Produk asli akan di-drag user sebagai gambar referensi (Ingredients to Video), " +
     "jadi JANGAN deskripsikan bentuk/warna produk secara spesifik — cukup rujuk 'produk ini'.\n" +
     "- LARANGAN HARGA: JANGAN sebut, tulis, atau singgung HARGA dalam bentuk apa pun — tidak ada angka Rp, diskon, potongan, promo, persentase hemat, 'murah', 'terjangkau', 'harga miring', atau perbandingan harga.\n" +
@@ -805,6 +859,9 @@
     product.__experimentConcept = product.__concept;  // caption/video share one experiment
     const instruction = tpl
       .replace(/{{GEMINI_RULES}}/g, GEMINI_RULES)
+      .replace(/{{HOOK_RULES}}/g, HOOK_RULES)
+      .replace(/{{ANTI_FLOP_RULES}}/g, ANTI_FLOP_RULES)
+      .replace(/{{OMNI_OUTPUT_RULES}}/g, OMNI_OUTPUT_RULES)
       .replace(/{{SIZE_RULES}}/g, sizeBlock)
       .replace(/{{CASE_RULES}}/g, caseBlock)
       .replace(/{{CONCEPT}}/g, conceptBlock(concept, true))
@@ -830,6 +887,7 @@
   }
 
   global.RMAi = { generateCaption, generateTag, generateVideoPrompt, productContext,
+                  HOOK_RULES, ANTI_FLOP_RULES, OMNI_OUTPUT_RULES,
                   isPhoneAccessory, isHandheld, isPhoneCase, productSize, videoMode,
                   ensureHashtags, stripPrice, stripRating, stripEngagementBait, BAIT_PATTERNS, RATING_BAN, NICHE_TAGS, nicheTags, ensureNicheTags, ensureDisclaimer, CAPTION_DISCLAIMER, DEFAULT_CAPTION_PROMPT, buildShortLink, appendShortLink, generateTag, toCamelTag };
 })(typeof window !== "undefined" ? window : this);
